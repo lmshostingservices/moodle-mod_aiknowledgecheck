@@ -367,7 +367,7 @@ define(['core/str', 'core/notification', 'mod_aiknowledgecheck/util'], function(
                             stopTracking();
                             stopSeekBlocking();
                             if (config.videorequirement === 'full') {
-                                // getDuration() returns 0 until metadata loads, so fall back to
+                                // Until metadata loads getDuration() returns 0, so fall back to
                                 // the watched-progress check to guard against seek-to-end.
                                 var duration = player.getDuration ? player.getDuration() : 0;
                                 var threshold = duration > 10 ? duration - 5 : duration;

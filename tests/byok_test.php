@@ -43,8 +43,6 @@ require_once($CFG->dirroot . '/mod/aiknowledgecheck/lib.php');
  * @covers     \mod_aiknowledgecheck\byok
  * @covers     \mod_aiknowledgecheck\local\byok\engine
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
 final class byok_test extends \externallib_advanced_testcase {
     /** @var string A Markdown code fence (three backticks). */
     private const FENCE = "\x60\x60\x60";

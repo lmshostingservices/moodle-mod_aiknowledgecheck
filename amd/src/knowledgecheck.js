@@ -423,6 +423,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         }).join(','));
 
         // Data rows.
+        // eslint-disable-next-line complexity
         quizData.forEach(function(q, index) {
             var correctIdx = q.correctAnswer || 0;
             var correctLabel = labels[correctIdx] || 'A';
@@ -900,6 +901,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                             audioData: q.audioData || null,
                             mappingTopic: q.mappingTopic || '',
                             mappingCriteria: q.mappingCriteria || '',
+                            // eslint-disable-next-line camelcase
                             timestamp_seconds: (q.timestamp_seconds !== undefined && q.timestamp_seconds !== null)
                                 ? q.timestamp_seconds
                                 : null,
@@ -1931,6 +1933,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
      * @param {Event} e The submit event.
      * @return {void}
      */
+    // eslint-disable-next-line complexity
     function handleGenerate(e) {
         e.preventDefault();
 
@@ -1940,7 +1943,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         var userQuestions = '';
 
         if (useTextSources) {
-            var validSources = textSources.filter(function(s) {
+            let validSources = textSources.filter(function(s) {
                 return s.text && s.text.trim().length > 0;
             });
             if (validSources.length === 0) {
@@ -2059,7 +2062,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         };
 
         if (useTextSources) {
-            var validSources = textSources.filter(function(s) {
+            let validSources = textSources.filter(function(s) {
                 return s.text && s.text.trim().length > 0;
             });
             data.textSources = JSON.stringify(validSources.map(function(s) {
@@ -2456,6 +2459,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
             return {text: String(opt), explanation: fallbackExplanation || ''};
         }
 
+        // eslint-disable-next-line complexity
         var questionsForDb = quizData.map(function(q) {
             // Debug: log audio data being saved
             if (q.audioData) {
@@ -2485,6 +2489,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 audioData: q.audioData || null,
                 mappingTopic: q.mappingTopic || '',
                 mappingCriteria: q.mappingCriteria || '',
+                // eslint-disable-next-line camelcase
                 timestamp_seconds: (q.timestamp_seconds !== undefined && q.timestamp_seconds !== null) ? q.timestamp_seconds : null,
                 // ADD-KC-IMAGEGATE (v1.5.115): Include per-question image data.
                 imageUrl: q.imageUrl || '',
@@ -2758,11 +2763,11 @@ define('mod_aiknowledgecheck/knowledgecheck',
      */
     function getShuffledIndices(length) {
         var indices = [];
-        for (var i = 0; i < length; i++) {
+        for (let i = 0; i < length; i++) {
             indices.push(i);
         }
         // Fisher-Yates shuffle
-        for (var i = length - 1; i > 0; i--) {
+        for (let i = length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1));
             var temp = indices[i];
             indices[i] = indices[j];
@@ -2790,6 +2795,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                     kcLog('[KC] Loaded questions:', response.questions.length);
 
                     // Transform database format to quiz format with shuffled answers
+                    // eslint-disable-next-line complexity
                     quizData = response.questions.map(function(q) {
                         // Debug: log audio data availability
                         if (q.audioData) {
@@ -2809,6 +2815,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                                 originalCorrectIndex: 0,
                                 shuffledToOriginal: [],
                                 audioData: null,
+                                // eslint-disable-next-line camelcase
                                 timestamp_seconds: null,
                                 imageUrl: '',
                                 imageEnabled: false,
@@ -2869,6 +2876,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                             originalCorrectIndex: q.correctIndex, // Keep original for database
                             shuffledToOriginal: shuffledToOriginal, // Mapping for answer submission
                             audioData: shuffledAudioData,
+                            // eslint-disable-next-line camelcase
                             timestamp_seconds: (q.timestamp_seconds !== undefined && q.timestamp_seconds !== null)
                                 ? q.timestamp_seconds
                                 : null,
@@ -2915,7 +2923,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
             // quizAnswerLog=[]  -  results showed 0% and download buttons failed.
             currentAttemptNum = 1;
             quizAnswerLog = [];
-            var computedScore = 0;
+            let computedScore = 0;
             if (resumeAnswers) {
                 (quizData || []).forEach(function(q, idx) {
                     var savedAns = q.id ? resumeAnswers[String(q.id)] : null;
@@ -2927,6 +2935,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                         ? parseInt(savedAns.answer, 10) : -1;
                     var shuffledSelectedIdx = (q.shuffledToOriginal && savedOrigIdx >= 0)
                         ? q.shuffledToOriginal.indexOf(savedOrigIdx) : -1;
+                    // eslint-disable-next-line no-nested-ternary
                     var expIdx = isCorrect ? q.correctAnswer
                         : (shuffledSelectedIdx >= 0 ? shuffledSelectedIdx : q.correctAnswer);
                     quizAnswerLog.push({
@@ -2986,7 +2995,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         if (isResuming && resumeAnswers) {
             quizAnswerLog = [];
             currentAttemptNum = 1;
-            var computedScore = 0;
+            let computedScore = 0;
             (quizData || []).slice(0, currentQuestionIndex).forEach(function(q, idx) {
                 if (!q.id) {
                     // V1.5.13 FIX-DOWNLOAD-MISSING: questions without an ID were silently
@@ -3033,6 +3042,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 // V1.5.13 FIX-EXPLANATION-FIELD: use the selected answer's explanation when
                 // incorrect (each option has its own explanation; wrong-option explanations
                 // include "Incorrect... Remember:..." phrasing that the student needs to see).
+                // eslint-disable-next-line no-nested-ternary
                 var expIdx = savedAns.iscorrect ? q.correctAnswer
                     : (shuffledSelectedIdx >= 0 ? shuffledSelectedIdx : q.correctAnswer);
                 quizAnswerLog.push({
@@ -3409,6 +3419,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
      *
      * @return {void}
      */
+    // eslint-disable-next-line complexity
     function showQuestion() {
         var q = quizData[currentQuestionIndex];
 
@@ -3644,7 +3655,9 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 aud.preload = 'auto';
                 aud.load(); // Start buffering immediately
                 audioPreloadCache[cacheKey] = aud;
-            } catch (e) {}
+            } catch (e) {
+                // Preloading is optional: the audio still loads when it plays.
+            }
         });
     }
 
@@ -3653,6 +3666,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
      *
      * @return {void}
      */
+    // eslint-disable-next-line complexity
     function checkAnswer() {
         if (retryWrongOnly) {
             checkAnswerWrongOnly();
@@ -3706,6 +3720,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
             // V1.5.13 FIX-EXPLANATION-FIELD: use the selected answer's explanation when
             // incorrect  -  each option in q.explanations[] has its own text; wrong-option
             // explanations include "Incorrect... Remember:..." that the student needs.
+            // eslint-disable-next-line no-nested-ternary
             explanation:  q.explanations ? (isCorrect
                 ? (q.explanations[q.correctAnswer] || '')
                 : (q.explanations[selectedAnswer] || q.explanations[q.correctAnswer] || '')) : ''
@@ -3978,6 +3993,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
      *
      * @return {void}
      */
+    // eslint-disable-next-line complexity
     function showResults() {
         stopAudio();
         $('#kc-quiz-player').hide();
@@ -4283,6 +4299,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                     '<div class="kc-encouragement ' + encouragementClass + '">' +
                         encouragementIcon +
                         '<span class="kc-encouragement-text">' +
+                            // eslint-disable-next-line no-nested-ternary
                             (hasPassingGrade
                                 ? 'You need ' + (gradePass % 1 === 0 ? gradePass.toFixed(0) : gradePass.toFixed(1)) +
                                     '/' + maxGrade + ' to pass. Review and try again!'
@@ -4392,11 +4409,13 @@ define('mod_aiknowledgecheck/knowledgecheck',
             // V1.5.13 FIX-PLACEHOLDER-DISPLAY: handle entries where answer was not recorded.
             var selectedLetter = (a.selectedIndex >= 0 && a.selectedIndex < labels.length)
                 ? labels[a.selectedIndex] : '\u2014';
+            // eslint-disable-next-line no-nested-ternary
             var answerLine = a.isCorrect === null
                 ? '<span style="color:#6b7280;font-weight:700;">Your answer: ' + selectedLetter + ' (NOT RECORDED)</span>'
                 : (a.isCorrect
                     ? '<span style="color:#16a34a;font-weight:700;">Your answer: ' + selectedLetter + ' (CORRECT)</span>'
                     : '<span style="color:#dc2626;font-weight:700;">Your answer: ' + selectedLetter + ' (INCORRECT)</span>');
+            // eslint-disable-next-line no-nested-ternary
             var borderColor = a.isCorrect === null ? '#9ca3af' : (a.isCorrect ? '#16a34a' : '#dc2626');
             return '<div style="border:1px solid ' +
                  borderColor +
@@ -4559,6 +4578,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 // V1.5.13 FIX-PLACEHOLDER-DISPLAY: handle not-recorded placeholder entries.
                 var selectedLetter = (a.selectedIndex >= 0 && a.selectedIndex < labels.length)
                     ? labels[a.selectedIndex] : '\u2014';
+                // eslint-disable-next-line no-nested-ternary
                 var answerStatus = a.isCorrect === null ? 'NOT RECORDED' : (a.isCorrect ? 'CORRECT' : 'INCORRECT');
                 lines.push('Your answer: ' + selectedLetter + ' (' + answerStatus + ')');
                 if (a.explanation) {
@@ -4966,6 +4986,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
      *
      * @return {void}
      */
+    // eslint-disable-next-line complexity
     function checkAnswerWrongOnly() {
         if (selectedAnswer === null) {
             return;
@@ -4999,6 +5020,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
             selectedIndex: selectedAnswer,
             isCorrect:    isCorrect,
             attemptNum:   currentAttemptNum,
+            // eslint-disable-next-line no-nested-ternary
             explanation:  q.explanations ? (isCorrect
                 ? (q.explanations[q.correctAnswer] || '')
                 : (q.explanations[selectedAnswer] || q.explanations[q.correctAnswer] || '')) : ''
@@ -5151,6 +5173,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         var container = $('#edit-questions-container');
         container.empty();
 
+        // eslint-disable-next-line complexity
         quizData.forEach(function(q, idx) {
             var correctAnswer = q.correctAnswer !== undefined ? q.correctAnswer : 0;
             // FIX-KC-EDIT-SURVEY (v1.5.139): the editor was written for 4-option quizzes and
@@ -5526,6 +5549,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         var editedQuestions = [];
         var hasErrors = false;
 
+        // eslint-disable-next-line complexity, consistent-return
         $('#edit-questions-container .kc-edit-question').each(function() {
             var $q = $(this);
             var idx = parseInt($q.data('question-index'));
@@ -5548,6 +5572,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                              (quizData[idx] && quizData[idx].questionType === 'freetext');
             var isSurvey = !!config.surveyMode;
 
+            // eslint-disable-next-line consistent-return
             $q.find('.kc-edit-option').each(function(optIdx) {
                 var optionText = $(this).find('.kc-edit-option-text').val().trim();
                 var explanationText = $(this).find('.kc-edit-explanation-text').val().trim();
@@ -5599,27 +5624,34 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 // until the teacher regenerated from a freshly-loaded page (no edits).
                 mappingTopic:       quizData[idx] ? (quizData[idx].mappingTopic || '') : '',
                 mappingCriteria:    quizData[idx] ? (quizData[idx].mappingCriteria || '') : '',
+                // eslint-disable-next-line camelcase, no-nested-ternary
                 timestamp_seconds:  quizData[idx]
                     ? (quizData[idx].timestamp_seconds !== undefined ? quizData[idx].timestamp_seconds : null)
                     : null,
                 // ADD-KC-IMAGEGATE (v1.5.115): Read per-question image from DOM; fall back
                 // to existing quizData values if the DOM fields are not present.
+                // eslint-disable-next-line no-nested-ternary
                 imageUrl:           $q.find('.kc-edit-image-url').length
                     ? $q.find('.kc-edit-image-url').val().trim()
                     : (quizData[idx] ? (quizData[idx].imageUrl || '') : ''),
+                // eslint-disable-next-line no-nested-ternary
                 imageEnabled:       $q.find('.kc-edit-image-enabled').length
                     ? $q.find('.kc-edit-image-enabled').is(':checked')
                     : (quizData[idx] ? !!quizData[idx].imageEnabled : false),
                 // ADD-KC-MEDIAPER-Q (v1.5.120): Read per-question video and audio from DOM.
+                // eslint-disable-next-line no-nested-ternary
                 questionVideoUrl:     $q.find('.kc-edit-video-url').length
                     ? $q.find('.kc-edit-video-url').val().trim()
                     : (quizData[idx] ? (quizData[idx].questionVideoUrl || '') : ''),
+                // eslint-disable-next-line no-nested-ternary
                 questionVideoEnabled: $q.find('.kc-edit-video-enabled').length
                     ? $q.find('.kc-edit-video-enabled').is(':checked')
                     : (quizData[idx] ? !!quizData[idx].questionVideoEnabled : false),
+                // eslint-disable-next-line no-nested-ternary
                 questionAudioUrl:     $q.find('.kc-edit-audio-url').length
                     ? $q.find('.kc-edit-audio-url').val().trim()
                     : (quizData[idx] ? (quizData[idx].questionAudioUrl || '') : ''),
+                // eslint-disable-next-line no-nested-ternary
                 questionAudioEnabled: $q.find('.kc-edit-audio-enabled').length
                     ? $q.find('.kc-edit-audio-enabled').is(':checked')
                     : (quizData[idx] ? !!quizData[idx].questionAudioEnabled : false)
@@ -5776,6 +5808,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 mappingCriteria: q.mappingCriteria || '',
                 // FIX-KC-TIMESTAMP-SAVE: preserve timestamp_seconds so "Show chapter
                 // timestamp links" (Video Gate) buttons survive edit → save round-trip.
+                // eslint-disable-next-line camelcase
                 timestamp_seconds: (q.timestamp_seconds !== undefined && q.timestamp_seconds !== null) ? q.timestamp_seconds : null,
                 // FIX-KC-EDIT-MEDIA (v1.8.0): the editor payload omitted the per-question picture, video and audio, so
                 // saving any edit removed them. They travel with the question now, as they do after generation.
@@ -6167,11 +6200,13 @@ define('mod_aiknowledgecheck/knowledgecheck',
                         // to the original quizData[i].timestamp_seconds if the server omits the
                         // field — mirrors the double-fallback in the regenerateinstructions mapper.
                         var preRegenQuizData = quizData.slice();
+                        // eslint-disable-next-line complexity
                         quizData = questions.map(function(q, i) {
                             var opts = Array.isArray(q.options) ? q.options : [];
                             var isObjOpts = opts.length > 0 && typeof opts[0] === 'object' && opts[0] !== null;
                             // FIX-KC-REGEN-TIMESTAMP-NULL (v1.5.109): hasValue(Use) so an explicit
                             // null response also triggers the fallback to the original snapshot.
+                            // eslint-disable-next-line no-nested-ternary
                             var preservedTs = (hasValue(q.timestamp_seconds))
                                 ? q.timestamp_seconds
                                 : (preRegenQuizData[i] && hasValue(preRegenQuizData[i].timestamp_seconds)
@@ -6189,6 +6224,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                                 audioData: newVoiceoverEnabled ? (q.audioData || null) : null,
                                 mappingTopic: q.mappingTopic || '',
                                 mappingCriteria: q.mappingCriteria || '',
+                                // eslint-disable-next-line camelcase
                                 timestamp_seconds: preservedTs !== undefined ? preservedTs : null,
                                 // ADD-KC-MEDIAPER-Q (v1.5.120): Preserve all teacher-configured
                                 // per-question media across settings regeneration. The AI never
@@ -6458,6 +6494,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
         // FIX-KC-REGEN-TIMESTAMP (v1.5.92): Include timestamp_seconds in the payload so the
         // server can preserve it in the response. Without this the server always receives
         // undefined and the preservation branch never runs, dropping Jump-to links after regen.
+        // eslint-disable-next-line complexity
         var allQuestions = quizData.map(function(q0) {
             return {
                 type: q0.type || 'mcq',
@@ -6471,6 +6508,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                 correctIndex: q0.correctAnswer,
                 mappingTopic: q0.mappingTopic || '',
                 mappingCriteria: q0.mappingCriteria || '',
+                // eslint-disable-next-line camelcase
                 timestamp_seconds: (q0.timestamp_seconds !== undefined && q0.timestamp_seconds !== null)
                     ? q0.timestamp_seconds
                     : null
@@ -6505,6 +6543,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                      * @param {Array} questions The regenerated questions from the server.
                      * @return {void}
                      */
+                    // eslint-disable-next-line complexity
                     function applyBatchQuestions(questions) {
                         var newQuizData = quizData.slice();
                         for (var i = 0; i < questions.length && i < newQuizData.length; i++) {
@@ -6518,6 +6557,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                             // so an explicit null in the server response also triggers the fallback.
                             // rq.timestamp_seconds !== undefined was TRUE for null, meaning a null
                             // server response silently overwrote the valid original timestamp.
+                            // eslint-disable-next-line no-nested-ternary
                             var preservedTs = (hasValue(rq.timestamp_seconds))
                                 ? rq.timestamp_seconds
                                 : (quizData[i] && hasValue(quizData[i].timestamp_seconds) ? quizData[i].timestamp_seconds : null);
@@ -6534,6 +6574,7 @@ define('mod_aiknowledgecheck/knowledgecheck',
                                 audioData: voiceoverEnabled ? (rq.audioData || null) : null,
                                 mappingTopic: rq.mappingTopic || '',
                                 mappingCriteria: rq.mappingCriteria || '',
+                                // eslint-disable-next-line camelcase
                                 timestamp_seconds: preservedTs !== undefined ? preservedTs : null,
                                 // ADD-KC-MEDIAPER-Q (v1.5.120): Preserve all teacher-configured
                                 // per-question media across batch regeneration. The AI never returns
