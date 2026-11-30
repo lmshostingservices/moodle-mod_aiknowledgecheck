@@ -118,7 +118,10 @@ class generator {
             return ['status' => 'failed', 'retryable' => false, 'error' => 'Knowledge Check completed without questions.'];
         }
         $cm = get_coursemodule_from_id('aiknowledgecheck', $cmid, 0, false, MUST_EXIST);
-        $questions = self::with_mapping($cmid, $questions);
+        $questions = array_map(static function ($question) {
+            unset($question['topicIndex']);
+            return $question;
+        }, self::with_mapping($cmid, self::for_saving($questions)));
         $existing = $DB->count_records('aiknowledgecheck_questions', ['aiknowledgecheckid' => $cm->instance]);
         if (!$existing) {
             $saved = \mod_aiknowledgecheck\external\save_questions::execute(
@@ -137,6 +140,51 @@ class generator {
             'retryable' => false,
             'result' => ['questioncount' => count($questions), 'jobid' => clean_param($jobid, PARAM_ALPHANUMEXT)],
         ];
+    }
+
+    /**
+     * Put the service's questions into the shape Knowledge Check saves, exactly as its editor does.
+     *
+     * The service returns options as plain text, the explanations as a separate list, and the
+     * right answer as correctAnswer. Saved as they came, every question had answer A marked as
+     * right and no feedback. The editor maps them (knowledgecheck.js, questionsForDb); so does this.
+     *
+     * @param array $questions
+     * @return array
+     */
+    public static function for_saving(array $questions): array {
+        $out = [];
+        foreach ($questions as $q) {
+            if (!is_array($q)) {
+                continue;
+            }
+            $freetext = ($q['questionType'] ?? '') === 'freetext';
+            $options = [];
+            foreach ((!$freetext && is_array($q['options'] ?? null)) ? array_values($q['options']) : [] as $i => $opt) {
+                if ($opt === null) {
+                    continue;
+                }
+                $fallback = is_array($q['explanations'] ?? null) ? (string)($q['explanations'][$i] ?? '') : '';
+                $options[] = is_array($opt)
+                    ? ['text' => (string)($opt['text'] ?? ''), 'explanation' => (string)($opt['explanation'] ?? $fallback)]
+                    : ['text' => (string)$opt, 'explanation' => $fallback];
+            }
+            $correct = $q['correctIndex'] ?? $q['correctAnswer'] ?? 0;
+            $out[] = [
+                'question' => (string)($q['question'] ?? ''),
+                'options' => $options,
+                'questionType' => $freetext ? 'freetext' : 'scale',
+                'correctIndex' => is_numeric($correct) ? (int)$correct : 0,
+                'audioData' => $q['audioData'] ?? null,
+                'mappingTopic' => (string)($q['mappingTopic'] ?? ''),
+                'mappingCriteria' => (string)($q['mappingCriteria'] ?? ''),
+                'timestamp_seconds' => $q['timestamp_seconds'] ?? null,
+                'imageUrl' => (string)($q['imageUrl'] ?? ''),
+                'imageEnabled' => !empty($q['imageEnabled']) ? 1 : 0,
+                'topicIndex' => isset($q['topicIndex']) && is_numeric($q['topicIndex']) ? (int)$q['topicIndex'] : null,
+            ];
+        }
+        return $out;
     }
 
     /**
@@ -165,23 +213,31 @@ class generator {
         }
         $topic = trim(preg_replace('/^Lesson\s+\d+\s*·\s*/u', '', (string)$lesson->title));
         $criteria = [];
+        $bytopic = [];
         foreach ((array)(json_decode((string)$lesson->outcomesjson, true) ?: []) as $outcome) {
             $code = is_array($outcome) ? trim((string)($outcome['code'] ?? '')) : '';
             $text = is_array($outcome) ? trim((string)($outcome['text'] ?? '')) : trim((string)$outcome);
             if ($text !== '') {
-                $criteria[] = $code !== '' ? $code . ' ' . $text : $text;
+                $line = $code !== '' ? $code . ' ' . $text : $text;
+                $criteria[] = $line;
+                $bytopic[clean_param($text, PARAM_TEXT)] = $bytopic[clean_param($text, PARAM_TEXT)] ?? $line;
             }
         }
+        // The questions were written per outcome, in the order topics() sent them, so each maps to its own outcome.
+        $topics = array_slice(array_keys($bytopic), 0, 20);
         $criteria = \core_text::substr(implode('; ', $criteria), 0, 1000);
         foreach ($questions as &$question) {
             if (!is_array($question)) {
                 continue;
             }
+            $index = $question['topicIndex'] ?? null;
+            unset($question['topicIndex']);
+            $own = $index !== null && isset($topics[$index]) ? $bytopic[$topics[$index]] : $criteria;
             if (trim((string)($question['mappingTopic'] ?? '')) === '' && $topic !== '') {
                 $question['mappingTopic'] = $topic;
             }
-            if (trim((string)($question['mappingCriteria'] ?? '')) === '' && $criteria !== '') {
-                $question['mappingCriteria'] = $criteria;
+            if (trim((string)($question['mappingCriteria'] ?? '')) === '' && $own !== '') {
+                $question['mappingCriteria'] = \core_text::substr($own, 0, 1000);
             }
         }
         unset($question);

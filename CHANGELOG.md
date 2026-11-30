@@ -2,6 +2,17 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.8.1] - 2026-12-01
+
+Fixes Knowledge Checks built by AI Course Builder, which marked the wrong answer as correct.
+
+### Fixed
+- Every Knowledge Check built by AI Course Builder marked the first option as the correct answer and showed no feedback after an answer. The service sends the right answer and each option's explanation separately, and the builder saved neither. It now saves them exactly as the activity's own editor does. Knowledge Checks made in the editor were never affected.
+- Each question built by AI Course Builder is mapped to the outcome it was written for, not to every outcome in the lesson, so Mapping shows which questions assess which performance criterion.
+
+### What to do
+Knowledge Checks built by AI Course Builder before this release should be regenerated, or their correct answers set by hand.
+
 ## [1.8.0] - 2026-11-28
 
 Responsible AI for the EU AI Act, and the Moodle Design System. Teachers now approve AI-written questions
