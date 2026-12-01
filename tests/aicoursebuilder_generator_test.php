@@ -38,6 +38,7 @@ require_once($CFG->dirroot . '/webservice/tests/helpers.php');
  * The service sends options as plain text, the explanations as a separate list and the right answer as
  * correctAnswer. Saved as they came, every question had the first option marked as right and no feedback.
  *
+ * @runTestsInSeparateProcesses
  * @covers \mod_aiknowledgecheck\aicoursebuilder\generator
  */
 final class aicoursebuilder_generator_test extends \externallib_advanced_testcase {
