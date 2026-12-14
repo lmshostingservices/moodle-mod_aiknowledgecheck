@@ -128,26 +128,19 @@ class get_credits extends external_api {
         // not blocked behind it, exactly as ajax.php does.
         \core\session\manager::write_close();
 
-        // The '&' is passed explicitly because some PHP configurations default the separator.
-        // to '&amp;', which produces a malformed query string.
-        $url = $apibase . '/api/credits?' . http_build_query(
-            [
-                'siteId' => $siteid,
-                'apiKey' => $apikey,
-            ],
-            '',
-            '&'
-        );
-
+        // The Site ID and API key go in request headers, not the address, so they are not
+        // written to web server or proxy logs. Redirects are not followed, so the key is
+        // never sent on to another host.
         $curl = new \curl();
         $curl->setopt(
             [
                 'CURLOPT_TIMEOUT' => 30,
                 'CURLOPT_SSL_VERIFYPEER' => true,
-                'CURLOPT_FOLLOWLOCATION' => true,
+                'CURLOPT_FOLLOWLOCATION' => false,
             ]
         );
-        $response = $curl->get($url);
+        $curl->setHeader(['X-Site-Id: ' . $siteid, 'X-API-Key: ' . $apikey, 'Accept: application/json']);
+        $response = $curl->get($apibase . '/api/credits');
         $httpcode = isset($curl->info['http_code']) ? (int)$curl->info['http_code'] : 0;
 
         if ($curl->error) {

@@ -2,6 +2,17 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.8.2] - 2026-12-14
+
+Security fix for the credit balance check.
+
+### Fixed
+
+- The credit balance check sends the Site ID and API key in request headers instead of the web
+  address, so they are no longer written to web server or proxy logs. It no longer follows
+  redirects, so the key is never passed on to another host.
+- Nothing to do after upgrading.
+
 ## [1.8.1] - 2026-12-01
 
 Fixes Knowledge Checks built by AI Course Builder, which marked the wrong answer as correct.
