@@ -2,6 +2,18 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.8.3] - 2026-12-14
+
+Privacy description fix.
+
+### Fixed
+
+- Privacy: the description of what is sent to LMS Labs now lists the whole request a teacher
+  sends: topics, questions the teacher wrote, pasted or uploaded source text, the workplace
+  context (country, state, industry, job title and level), extra instructions and voice settings.
+  It used to say only "topic data". Nothing sent has changed, and learner attempt data is never sent.
+- Nothing to do after upgrading.
+
 ## [1.8.2] - 2026-12-14
 
 Security fix for the credit balance check.
